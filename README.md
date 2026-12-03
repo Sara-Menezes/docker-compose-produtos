@@ -17,7 +17,7 @@ Funcionalidades:
 Pre-requisito: Docker e Docker Compose instalados.
 
 ```
-git clone <URL_DO_REPOSITORIO>
+git clone https://github.com/Sara-Menezes/docker-compose-produtos.git
 cd projeto-docker
 docker compose up --build
 ```
