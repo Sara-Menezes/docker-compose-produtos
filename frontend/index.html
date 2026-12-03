@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de Produtos</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
+    .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; }
+    h1 { margin-top: 0; }
+    form { display: flex; gap: 8px; margin-bottom: 20px; }
+    input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+    input[name="nome"] { flex: 1; }
+    input[name="preco"] { width: 100px; }
+    button { padding: 8px 16px; background: #0066cc; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+    #msg { color: #c00; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Produtos</h1>
+    <div id="msg"></div>
+
+    <form id="form">
+      <input type="text" name="nome" placeholder="Nome do produto" required>
+      <input type="number" name="preco" placeholder="Preco" step="0.01" min="0" required>
+      <button type="submit">Cadastrar</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Nome</th><th>Preco</th></tr>
+      </thead>
+      <tbody id="lista"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const API = "http://localhost:8080/api.php";
+    const lista = document.getElementById("lista");
+    const msg = document.getElementById("msg");
+
+    function escapar(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto;
+      return div.innerHTML;
+    }
+
+    async function carregar() {
+      try {
+        const resp = await fetch(API);
+        const produtos = await resp.json();
+        lista.innerHTML = produtos.map(p =>
+          `<tr>
+            <td>${p.id}</td>
+            <td>${escapar(p.nome)}</td>
+            <td>R$ ${Number(p.preco).toFixed(2)}</td>
+          </tr>`
+        ).join("");
+        msg.textContent = "";
+      } catch (e) {
+        msg.textContent = "Nao foi possivel carregar os produtos.";
+      }
+    }
+
+    document.getElementById("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const corpo = {
+        nome: form.nome.value,
+        preco: parseFloat(form.preco.value)
+      };
+      try {
+        const resp = await fetch(API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(corpo)
+        });
+        if (!resp.ok) throw new Error();
+        form.reset();
+        carregar();
+      } catch (e) {
+        msg.textContent = "Erro ao cadastrar produto.";
+      }
+    });
+
+    carregar();
+  </script>
+</body>
+</html>
